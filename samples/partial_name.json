@@ -1,0 +1,32 @@
+{
+  "submission_id": "SUB-008",
+  "company_name": "Sharma Industries Pvt Ltd",
+  "country": "IN",
+  "registration_number": "U12345MH2015PTC123456",
+  "tax_id": "07AABCS9999A1Z1",
+  "contact_name": "Rohan Mehta",
+  "contact_email": "info@sharmaindustries.in",
+  "bank_name": "HDFC Bank",
+  "bank_country": "IN",
+  "account_holder_name": "A. Sharma",
+  "account_number": "50100999888777",
+  "ifsc": "HDFC0001234",
+  "documents": [
+    {
+      "doc_type": "tax_certificate",
+      "filename": "tax.pdf",
+      "name_on_document": "Sharma Industries Pvt Ltd",
+      "expiry_date": "2030-12-31"
+    },
+    {
+      "doc_type": "bank_proof",
+      "filename": "bank.pdf",
+      "name_on_document": "Sharma Industries Pvt Ltd"
+    },
+    {
+      "doc_type": "incorporation_cert",
+      "filename": "inc.pdf",
+      "name_on_document": "Sharma Industries Pvt Ltd"
+    }
+  ]
+}

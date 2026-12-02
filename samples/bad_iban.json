@@ -1,0 +1,31 @@
+{
+  "submission_id": "SUB-007",
+  "company_name": "Berlin Tech Solutions GmbH",
+  "country": "DE",
+  "registration_number": "HRB 123456",
+  "tax_id": "DE123456789",
+  "contact_name": "Anna Keller",
+  "contact_email": "anna.keller@berlintech.de",
+  "bank_name": "Commerzbank",
+  "bank_country": "DE",
+  "account_holder_name": "Berlin Tech Solutions GmbH",
+  "iban": "DE89370400440532013001",
+  "documents": [
+    {
+      "doc_type": "tax_certificate",
+      "filename": "tax.pdf",
+      "name_on_document": "Berlin Tech Solutions GmbH",
+      "expiry_date": "2030-12-31"
+    },
+    {
+      "doc_type": "bank_proof",
+      "filename": "bank.pdf",
+      "name_on_document": "Berlin Tech Solutions GmbH"
+    },
+    {
+      "doc_type": "incorporation_cert",
+      "filename": "inc.pdf",
+      "name_on_document": "Berlin Tech Solutions GmbH"
+    }
+  ]
+}

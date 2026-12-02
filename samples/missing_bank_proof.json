@@ -1,0 +1,27 @@
+{
+  "submission_id": "SUB-005",
+  "company_name": "Acme Industries Pvt Ltd",
+  "country": "IN",
+  "registration_number": "U12345MH2015PTC123456",
+  "tax_id": "27AABCA1234F1Z5",
+  "contact_name": "Rohan Mehta",
+  "contact_email": "rohan@acmeindustries.in",
+  "bank_name": "HDFC Bank",
+  "bank_country": "IN",
+  "account_holder_name": "ACME Industries Private Limited",
+  "account_number": "50100999888777",
+  "ifsc": "HDFC0001234",
+  "documents": [
+    {
+      "doc_type": "tax_certificate",
+      "filename": "tax.pdf",
+      "name_on_document": "Acme Industries Pvt Ltd",
+      "expiry_date": "2030-12-31"
+    },
+    {
+      "doc_type": "incorporation_cert",
+      "filename": "inc.pdf",
+      "name_on_document": "Acme Industries Pvt Ltd"
+    }
+  ]
+}
