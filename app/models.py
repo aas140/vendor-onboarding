@@ -57,6 +57,7 @@ class RuleResult(BaseModel):
     message: str
     fields: list[str] = []
     action_needed: Optional[str] = None
+    llm_assisted: bool = False
 
 class Decision(BaseModel):
     submission_id: str
@@ -64,3 +65,4 @@ class Decision(BaseModel):
     summary: str
     results: list[RuleResult]
     actions_needed: list[str]
+    vendor_message: Optional[str] = None

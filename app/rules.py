@@ -3,15 +3,29 @@ from datetime import date
 from rapidfuzz import fuzz
 from .models import *
 from .config import *
+from .llm import judge_names
 
 RULES = []
 def rule(fn):
     RULES.append(fn)
     return fn
 
-def res(rule_id, outcome, msg, fields=None, action=None):
-    return RuleResult(rule_id=rule_id, outcome=outcome, message=msg,
-                      fields=fields or [], action_needed=action)
+def res(
+    rule_id,
+    outcome,
+    msg,
+    fields=None,
+    action=None,
+    llm_assisted=False
+):
+    return RuleResult(
+        rule_id=rule_id,
+        outcome=outcome,
+        message=msg,
+        fields=fields or [],
+        action_needed=action,
+        llm_assisted=llm_assisted
+    )
 
 def normalize_name(name: str) -> str:
     name = re.sub(r"[^\w\s]", " ", name.lower())
@@ -100,21 +114,98 @@ def r_bank_details(s: VendorSubmission):
 
 @rule
 def r_holder_name(s: VendorSubmission):
-    if not (s.company_name and s.account_holder_name):
-        return res("R05_HOLDER_NAME", Outcome.SKIP, "Names missing")
-    a, b = normalize_name(s.company_name), normalize_name(s.account_holder_name)
-    score = fuzz.token_set_ratio(a, b)
-    detail = f"'{s.company_name}' vs '{s.account_holder_name}' (score {score:.0f})"
-    if score >= NAME_MATCH_PASS:
-        return res("R05_HOLDER_NAME", Outcome.PASS, f"Names match: {detail}")
-    if score < NAME_MATCH_FAIL:
-        return res("R05_HOLDER_NAME", Outcome.FAIL,
-                   f"Account holder unrelated to company: {detail}",
-                   ["company_name", "account_holder_name"])
-    return res("R05_HOLDER_NAME", Outcome.PENDING, f"Names partially match: {detail}",
-               ["company_name", "account_holder_name"],
-               "Account holder name differs from company name. Please provide a bank letter explaining the difference.")
 
+    if not (s.company_name and s.account_holder_name):
+        return res(
+            "R05_HOLDER_NAME",
+            Outcome.SKIP,
+            "Names missing"
+        )
+
+    # Step 1: Normalize names
+    a = normalize_name(s.company_name)
+    b = normalize_name(s.account_holder_name)
+
+    # Step 2: Calculate fuzzy matching score
+    score = fuzz.token_set_ratio(a, b)
+
+    detail = (
+        f"'{s.company_name}' vs '{s.account_holder_name}' "
+        f"(score {score:.0f})"
+    )
+
+    # Step 3: Strong match - PASS
+    if score >= NAME_MATCH_PASS:
+
+        return res(
+            "R05_HOLDER_NAME",
+            Outcome.PASS,
+            f"Names match: {detail}"
+        )
+
+    # Step 4: Very low match - FAIL
+    if score < NAME_MATCH_FAIL:
+
+        return res(
+            "R05_HOLDER_NAME",
+            Outcome.FAIL,
+            f"Account holder unrelated to company: {detail}",
+            ["company_name", "account_holder_name"]
+        )
+
+    # Step 5: Borderline match - Ask LLM
+    try:
+
+        llm_result = judge_names(
+            s.company_name,
+            s.account_holder_name
+        )
+
+        verdict = llm_result.get("verdict", "").lower()
+        reason = llm_result.get(
+            "reason",
+            "No explanation provided."
+        )
+
+        # LLM says both names represent the same entity
+        if verdict == "same":
+
+            return res(
+                "R05_HOLDER_NAME",
+                Outcome.PASS,
+                f"Names accepted with LLM assistance: {detail}. "
+                f"LLM reasoning: {reason}",
+                llm_assisted=True
+            )
+
+        # LLM is uncertain or identifies a difference
+        if verdict in ("possibly_same", "different"):
+
+            return res(
+                "R05_HOLDER_NAME",
+                Outcome.PENDING,
+                f"LLM could not establish a reliable name match: "
+                f"{detail}. Reason: {reason}",
+                ["company_name", "account_holder_name"],
+                "Account holder name differs from company name. "
+                "Please provide a bank letter explaining the difference.",
+                llm_assisted=True
+            )
+
+        # Unexpected LLM response
+        raise ValueError("Invalid LLM verdict")
+
+    except Exception as e:
+
+        # Never approve if LLM evaluation fails
+        return res(
+            "R05_HOLDER_NAME",
+            Outcome.PENDING,
+            f"LLM name verification unavailable: {detail}. "
+            f"Error: {str(e)}",
+            ["company_name", "account_holder_name"],
+            "Please provide a bank letter explaining the difference."
+        )
 # Attached wrong doc
 
 @rule
